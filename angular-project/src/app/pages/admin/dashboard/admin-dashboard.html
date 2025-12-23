@@ -1,0 +1,141 @@
+<div class="admin-dashboard">
+  <div class="admin-header">
+    <h1><i class="fas fa-tachometer-alt"></i> Dashboard Admin</h1>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon products">
+        <i class="fas fa-box"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ stats.totalProducts }}</h3>
+        <p>Produits</p>
+      </div>
+      <a routerLink="/admin/products" class="stat-link">Gérer <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orders">
+        <i class="fas fa-shopping-cart"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ stats.totalOrders }}</h3>
+        <p>Commandes</p>
+      </div>
+      <a routerLink="/admin/orders" class="stat-link">Gérer <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon users">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ stats.totalUsers }}</h3>
+        <p>Utilisateurs</p>
+      </div>
+      <a routerLink="/admin/users" class="stat-link">Gérer <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon revenue">
+        <i class="fas fa-coins"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ stats.totalRevenue | number:'1.2-2' }} TND</h3>
+        <p>Revenus</p>
+      </div>
+      <a routerLink="/admin/payments" class="stat-link">Voir <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+
+  <div class="dashboard-row">
+    <div class="alerts-section">
+      <h2><i class="fas fa-exclamation-triangle"></i> Alertes</h2>
+      <div class="alert-items">
+        @if (stats.pendingOrders > 0) {
+          <div class="alert-item warning">
+            <i class="fas fa-clock"></i>
+            <span>{{ stats.pendingOrders }} commande(s) en attente</span>
+            <a routerLink="/admin/orders">Voir</a>
+          </div>
+        }
+        @if (stats.lowStockProducts > 0) {
+          <div class="alert-item danger">
+            <i class="fas fa-box-open"></i>
+            <span>{{ stats.lowStockProducts }} produit(s) en stock faible</span>
+            <a routerLink="/admin/products">Voir</a>
+          </div>
+        }
+        @if (stats.pendingOrders === 0 && stats.lowStockProducts === 0) {
+          <div class="alert-item success">
+            <i class="fas fa-check-circle"></i>
+            <span>Tout est en ordre !</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="recent-orders-section">
+      <h2><i class="fas fa-history"></i> Commandes récentes</h2>
+      <div class="orders-table">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Client</th>
+              <th>Montant</th>
+              <th>Statut</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of recentOrders; track order.id) {
+              <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.customerName || order.customerEmail || 'Client' }}</td>
+                <td>{{ order.total | number:'1.2-2' }} TND</td>
+                <td>
+                  <span class="status-badge" [class]="order.status?.toLowerCase()">
+                    {{ order.status }}
+                  </span>
+                </td>
+                <td>
+                  <a [routerLink]="['/admin/orders', order.id]" class="btn-view">
+                    <i class="fas fa-eye"></i>
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-actions">
+    <h2><i class="fas fa-bolt"></i> Actions rapides</h2>
+    <div class="actions-grid">
+      <a routerLink="/admin/products/new" class="action-card">
+        <i class="fas fa-plus-circle"></i>
+        <span>Ajouter un produit</span>
+      </a>
+      <a routerLink="/admin/categories" class="action-card">
+        <i class="fas fa-tags"></i>
+        <span>Gérer les catégories</span>
+      </a>
+      <a routerLink="/admin/orders" class="action-card">
+        <i class="fas fa-truck"></i>
+        <span>Traiter les commandes</span>
+      </a>
+      <a routerLink="/admin/payments" class="action-card">
+        <i class="fas fa-credit-card"></i>
+        <span>Voir les paiements</span>
+      </a>
+      <a routerLink="/admin/users" class="action-card">
+        <i class="fas fa-users"></i>
+        <span>Gérer les utilisateurs</span>
+      </a>
+    </div>
+  </div>
+</div>

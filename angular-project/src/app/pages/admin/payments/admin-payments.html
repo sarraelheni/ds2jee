@@ -1,0 +1,95 @@
+<div class="admin-payments">
+  <div class="page-header">
+    <h1><i class="fas fa-credit-card"></i> Gestion des paiements</h1>
+  </div>
+
+  <div class="payments-stats">
+    <div class="stat total">
+      <i class="fas fa-coins"></i>
+      <div class="stat-content">
+        <span class="stat-value">{{ getTotalRevenue() | number:'1.2-2' }} TND</span>
+        <span class="stat-label">Revenus totaux</span>
+      </div>
+    </div>
+    <div class="stat count">
+      <i class="fas fa-receipt"></i>
+      <div class="stat-content">
+        <span class="stat-value">{{ payments.length }}</span>
+        <span class="stat-label">Transactions</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input
+        type="text"
+        placeholder="Rechercher par ID, commande ou transaction..."
+        [(ngModel)]="searchQuery"
+        (input)="filterPayments()"
+      />
+    </div>
+    <select [(ngModel)]="selectedStatus" (change)="filterPayments()">
+      <option value="">Tous les statuts</option>
+      @for (status of statusOptions; track status.value) {
+        <option [value]="status.value">{{ status.label }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="payments-table">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Commande</th>
+          <th>Transaction</th>
+          <th>Méthode</th>
+          <th>Montant</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (payment of filteredPayments; track payment.id) {
+          <tr>
+            <td class="payment-id">#{{ payment.id }}</td>
+            <td>
+              <a [routerLink]="['/admin/orders', payment.orderId]" class="order-link">
+                #{{ payment.orderId }}
+              </a>
+            </td>
+            <td class="transaction-id">{{ payment.transactionRef || '-' }}</td>
+            <td>
+              <span class="payment-method">
+                <i [class]="getMethodIcon(payment.paymentMethod)"></i>
+                {{ payment.paymentMethod || 'Carte' }}
+              </span>
+            </td>
+            <td class="amount">{{ payment.amount | number:'1.2-2' }} TND</td>
+            <td>{{ payment.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              <span class="status-badge" [class]="payment.paymentStatus?.toLowerCase()">
+                {{ getStatusLabel(payment.paymentStatus) }}
+              </span>
+            </td>
+            <td>
+              <a [routerLink]="['/admin/payments', payment.id]" class="btn-view">
+                <i class="fas fa-eye"></i>
+              </a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="empty-state">
+              <i class="fas fa-credit-card"></i>
+              <p>Aucun paiement trouvé</p>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

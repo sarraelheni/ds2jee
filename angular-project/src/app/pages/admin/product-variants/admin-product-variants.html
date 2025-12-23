@@ -1,0 +1,168 @@
+<div class="admin-variants">
+  <div class="page-header">
+    <a routerLink="/admin/products" class="back-link">
+      <i class="fas fa-arrow-left"></i> Retour aux produits
+    </a>
+    <h1>
+      <i class="fas fa-layer-group"></i>
+      Variantes de {{ product?.name || 'Produit' }}
+    </h1>
+  </div>
+
+  @if (isLoading) {
+    <div class="loading-state">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Chargement...</p>
+    </div>
+  } @else if (loadError) {
+    <div class="error-state">
+      <i class="fas fa-exclamation-triangle"></i>
+      <p>{{ loadError }}</p>
+      <button (click)="loadProductAndVariants()" class="btn-retry">
+        <i class="fas fa-redo"></i> Réessayer
+      </button>
+    </div>
+  } @else {
+    <div class="variants-header">
+      <p class="variants-count">{{ variants.length }} variante(s)</p>
+      <button (click)="openAddForm()" class="btn-add">
+        <i class="fas fa-plus"></i> Ajouter une variante
+      </button>
+    </div>
+
+    <div class="variants-grid">
+      @for (variant of variants; track variant.id || $index) {
+        <div class="variant-card">
+          <div class="variant-header">
+            <h3>{{ variant.sku || 'Sans SKU' }}</h3>
+            <div class="variant-badges">
+              @if (variant.color) {
+                <span class="badge color">{{ variant.color }}</span>
+              }
+              @if (variant.size) {
+                <span class="badge size">{{ variant.size }}</span>
+              }
+            </div>
+          </div>
+          <div class="variant-details">
+            <div class="detail">
+              <span class="label">Prix</span>
+              <span class="value">{{ (variant.price ?? 0) | number:'1.2-2' }} DT</span>
+            </div>
+            <div class="detail">
+              <span class="label">Stock</span>
+              <span class="value stock" 
+                    [class.low]="(variant.stockQuantity ?? variant.stock ?? 0) < 10" 
+                    [class.out]="(variant.stockQuantity ?? variant.stock ?? 0) === 0">
+                {{ variant.stockQuantity ?? variant.stock ?? 0 }}
+              </span>
+            </div>
+          </div>
+          <div class="variant-actions">
+            <button (click)="openEditForm(variant)" class="btn-edit">
+              <i class="fas fa-edit"></i> Modifier
+            </button>
+            @if (variant.id) {
+              <button (click)="deleteVariant(variant.id)" class="btn-delete">
+                <i class="fas fa-trash"></i>
+              </button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <i class="fas fa-layer-group"></i>
+          <p>Aucune variante pour ce produit</p>
+          <button (click)="openAddForm()" class="btn-add-empty">
+            <i class="fas fa-plus"></i> Ajouter la première variante
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (showForm) {
+    <div class="modal-overlay" (click)="closeForm()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>{{ editingVariant ? 'Modifier la variante' : 'Ajouter une variante' }}</h2>
+          <button (click)="closeForm()" class="btn-close">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <form (ngSubmit)="saveVariant()" class="variant-form">
+          <div class="form-group">
+            <label for="sku">SKU *</label>
+            <input
+              type="text"
+              id="sku"
+              [(ngModel)]="newVariant.sku"
+              name="sku"
+              required
+              placeholder="Ex: IPH15-BLK-128"
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="color">Couleur</label>
+              <input
+                type="text"
+                id="color"
+                [(ngModel)]="newVariant.color"
+                name="color"
+                placeholder="Ex: Black, White, Red..."
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="size">Taille</label>
+              <input
+                type="text"
+                id="size"
+                [(ngModel)]="newVariant.size"
+                name="size"
+                placeholder="Ex: 128GB, S, M, L..."
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="price">Prix (TND) *</label>
+              <input
+                type="number"
+                id="price"
+                [(ngModel)]="newVariant.price"
+                name="price"
+                required
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="stockQuantity">Stock *</label>
+              <input
+                type="number"
+                id="stockQuantity"
+                [(ngModel)]="newVariant.stockQuantity"
+                name="stockQuantity"
+                required
+                min="0"
+              />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" (click)="closeForm()" class="btn-cancel">Annuler</button>
+            <button type="submit" class="btn-submit">
+              <i class="fas fa-save"></i>
+              {{ editingVariant ? 'Mettre à jour' : 'Ajouter' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

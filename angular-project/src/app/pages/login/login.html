@@ -1,0 +1,119 @@
+<div class="login-container">
+  <!-- Left Side - Branding -->
+  <div class="login-branding">
+    <div class="brand-content">
+      <div class="logo">
+        <i class="fas fa-shopping-bag"></i>
+        <span>ShopZone</span>
+      </div>
+      <h1>Bienvenue sur notre boutique en ligne</h1>
+      <p>Découvrez des milliers de produits de qualité à des prix imbattables. Livraison rapide et paiement sécurisé.</p>
+      <div class="features">
+        <div class="feature">
+          <i class="fas fa-truck"></i>
+          <span>Livraison Gratuite</span>
+        </div>
+        <div class="feature">
+          <i class="fas fa-shield-alt"></i>
+          <span>Paiement Sécurisé</span>
+        </div>
+        <div class="feature">
+          <i class="fas fa-undo"></i>
+          <span>Retours Faciles</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side - Login Form -->
+  <div class="login-form-container">
+    <div class="login-form-wrapper">
+      <div class="form-header">
+        <h2>Connexion</h2>
+        <p>Connectez-vous pour accéder à votre compte</p>
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert-error">
+          <i class="fas fa-exclamation-circle"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+        <div class="form-group">
+          <label for="email">Adresse Email</label>
+          <div class="input-wrapper">
+            <i class="fas fa-envelope"></i>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="votreemail@exemple.com"
+              required
+              email
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mot de passe</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock"></i>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Entrez votre mot de passe"
+              required
+              minlength="6"
+            />
+            <button type="button" class="toggle-password" (click)="togglePassword()">
+              <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <label class="remember-me">
+            <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe" />
+            <span class="checkmark"></span>
+            Se souvenir de moi
+          </label>
+          <a href="#" class="forgot-password">Mot de passe oublié ?</a>
+        </div>
+
+        <button type="submit" class="btn-login" [disabled]="!loginForm.valid || isLoading">
+          @if (isLoading) {
+            <i class="fas fa-spinner fa-spin"></i>
+            <span>Connexion...</span>
+          } @else {
+            <span>Se Connecter</span>
+            <i class="fas fa-arrow-right"></i>
+          }
+        </button>
+      </form>
+
+      <div class="divider">
+        <span>ou continuer avec</span>
+      </div>
+
+      <div class="social-login">
+        <button class="btn-social btn-google">
+          <i class="fab fa-google"></i>
+          <span>Google</span>
+        </button>
+        <button class="btn-social btn-facebook">
+          <i class="fab fa-facebook-f"></i>
+          <span>Facebook</span>
+        </button>
+      </div>
+
+      <div class="signup-link">
+        <p>Vous n'avez pas de compte ? <a routerLink="/register">Créer un compte</a></p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,199 @@
+<div class="product-card">
+  <div class="product-image">
+    <img [src]="getProductImage()" [alt]="getProductName()" />
+    @if (product.originalPrice) {
+      <span class="discount-badge">
+        -{{ getDiscountPercent() }}%
+      </span>
+    }
+    <!-- Stock Badge -->
+    <span class="stock-badge" [class.in-stock]="isInStock()" [class.out-of-stock]="!isInStock()">
+      @if (isInStock()) {
+        <i class="fas fa-check"></i> En stock
+      } @else {
+        <i class="fas fa-times"></i> Rupture
+      }
+    </span>
+    <!-- Variants Count Badge - Only if variants are loaded -->
+    @if (showVariants && variants.length > 0) {
+      <span class="variants-badge">
+        <i class="fas fa-layer-group"></i> {{ variants.length }}
+      </span>
+    }
+    <div class="product-actions">
+      <button class="action-btn" title="Aperçu rapide">
+        <i class="fas fa-eye"></i>
+      </button>
+      <button
+        class="action-btn"
+        [class.added]="addedToCart"
+        title="Ajouter au panier"
+        [disabled]="!isInStock()"
+        (click)="addToCart($event)">
+        @if (addedToCart) {
+          <i class="fas fa-check"></i>
+        } @else {
+          <i class="fas fa-shopping-cart"></i>
+        }
+      </button>
+    </div>
+  </div>
+  <div class="product-info">
+    <!-- Brand -->
+    @if (product.brand) {
+      <span class="product-brand">{{ product.brand }}</span>
+    }
+    <!-- Category -->
+    <span class="product-category">{{ getCategoryName() }}</span>
+    <!-- Name -->
+    <h3 class="product-name">
+      <a [routerLink]="['/products', product.id]">{{ getProductName() }}</a>
+    </h3>
+    <!-- Description (truncated) -->
+    @if (product.description) {
+      <p class="product-description">{{ product.description | slice:0:80 }}{{ product.description.length > 80 ? '...' : '' }}</p>
+    }
+    <!-- Rating -->
+    <div class="product-rating">
+      <div class="stars">
+        @for (star of [1,2,3,4,5]; track star) {
+          <i [class]="star <= product.rating ? 'fas fa-star' : 'far fa-star'"></i>
+        }
+      </div>
+      <span class="rating-value">{{ product.rating }}</span>
+      <span class="reviews">({{ product.reviews }} avis)</span>
+    </div>
+
+    <!-- Price with Variant Range -->
+    <div class="product-price">
+      @if (getDisplayPrice().max) {
+        <span class="current-price">{{ getDisplayPrice().min | currency:'TND':'symbol':'1.0-0' }} - {{ getDisplayPrice().max | currency:'TND':'symbol':'1.0-0' }}</span>
+      } @else {
+        <span class="current-price">{{ getDisplayPrice().min | currency:'TND':'symbol':'1.0-0' }}</span>
+      }
+      @if (product.originalPrice) {
+        <span class="original-price">{{ product.originalPrice | currency:'TND':'symbol':'1.0-0' }}</span>
+      }
+    </div>
+
+    <!-- Stock Info -->
+    <div class="product-meta">
+      @if (product.sku) {
+        <span class="meta-item"><i class="fas fa-barcode"></i> {{ product.sku }}</span>
+      }
+      @if (showVariants && variants.length > 0) {
+        <span class="meta-item"><i class="fas fa-boxes"></i> {{ getTotalVariantStock() }} en stock</span>
+      } @else if (product.stock !== undefined && product.stock !== null) {
+        <span class="meta-item"><i class="fas fa-boxes"></i> {{ product.stock }} en stock</span>
+      }
+    </div>
+
+    <!-- Variants Section - Only if showVariants is enabled -->
+    @if (showVariants) {
+      <!-- Loading Variants -->
+      @if (isLoadingVariants) {
+        <div class="variants-loading">
+          <i class="fas fa-spinner fa-spin"></i> Chargement variantes...
+        </div>
+      }
+
+      <!-- Variants Section (from API) -->
+      @if (variants.length > 0) {
+        <div class="variants-section">
+          <div class="variants-header">
+            <i class="fas fa-palette"></i>
+            <span>{{ variants.length }} variante(s) disponible(s)</span>
+          </div>
+
+          <!-- Variant Colors from API -->
+          @if (getVariantColors().length > 0) {
+            <div class="variant-colors">
+              <span class="variant-label">Couleurs:</span>
+              <div class="color-list">
+                @for (color of getVariantColors().slice(0, 5); track color) {
+                  <span class="color-chip" [title]="color">{{ color }}</span>
+                }
+                @if (getVariantColors().length > 5) {
+                  <span class="color-more">+{{ getVariantColors().length - 5 }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Variant Sizes from API -->
+          @if (getVariantSizes().length > 0) {
+            <div class="variant-sizes">
+              <span class="variant-label">Tailles:</span>
+              <div class="size-list">
+                @for (size of getVariantSizes().slice(0, 4); track size) {
+                  <span class="size-chip">{{ size }}</span>
+                }
+                @if (getVariantSizes().length > 4) {
+                  <span class="size-more">+{{ getVariantSizes().length - 4 }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Individual Variants Preview -->
+          <div class="variants-preview">
+            @for (variant of variants.slice(0, 3); track $index) {
+              <div class="variant-item">
+                <div class="variant-info">
+                  <span class="variant-sku">
+                    <i class="fas fa-barcode"></i> {{ variant.sku || 'N/A' }}
+                  </span>
+                  @if (variant.color || variant.size) {
+                    <span class="variant-attrs">
+                      @if (variant.color) {
+                        <span class="attr"><i class="fas fa-palette"></i> {{ variant.color }}</span>
+                      }
+                      @if (variant.size) {
+                        <span class="attr"><i class="fas fa-ruler"></i> {{ variant.size }}</span>
+                      }
+                    </span>
+                  }
+                </div>
+                <div class="variant-details">
+                  <span class="variant-price">
+                    <i class="fas fa-tag"></i> {{ variant.price | currency:'TND':'symbol':'1.2-2' }}
+                  </span>
+                  <span class="variant-stock" [class.low-stock]="getVariantStock(variant) < 5" [class.out-of-stock]="getVariantStock(variant) === 0">
+                    <i class="fas fa-boxes"></i> {{ getVariantStock(variant) }}
+                  </span>
+                </div>
+              </div>
+            }
+            @if (variants.length > 3) {
+              <div class="variants-more">
+                <a [routerLink]="['/products', product.id]">+{{ variants.length - 3 }} autres variantes</a>
+              </div>
+            }
+          </div>
+        </div>
+      } @else if (!isLoadingVariants) {
+        <!-- Fallback to product colors/sizes if no variants from API -->
+        @if (product.colors && product.colors.length > 0) {
+          <div class="product-colors">
+            @for (color of product.colors.slice(0, 4); track color) {
+              <span class="color-dot" [title]="color">{{ color.charAt(0) }}</span>
+            }
+            @if (product.colors.length > 4) {
+              <span class="color-more">+{{ product.colors.length - 4 }}</span>
+            }
+          </div>
+        }
+        @if (product.sizes && product.sizes.length > 0) {
+          <div class="product-sizes">
+            @for (size of product.sizes.slice(0, 3); track size) {
+              <span class="size-tag">{{ size }}</span>
+            }
+            @if (product.sizes.length > 3) {
+              <span class="size-more">+{{ product.sizes.length - 3 }}</span>
+            }
+          </div>
+        }
+      }
+    }
+  </div>
+</div>

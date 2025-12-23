@@ -1,0 +1,99 @@
+<div class="admin-categories">
+  <div class="page-header">
+    <h1><i class="fas fa-tags"></i> Gestion des catégories</h1>
+    <button (click)="openAddForm()" class="btn-add">
+      <i class="fas fa-plus"></i> Ajouter une catégorie
+    </button>
+  </div>
+
+  <div class="categories-grid">
+    @for (category of categories; track category.id) {
+      <div class="category-card">
+        <div class="category-icon">
+          <i [class]="category.icon"></i>
+        </div>
+        <div class="category-info">
+          <h3>{{ category.name }}</h3>
+          <p>{{ category.description || 'Pas de description' }}</p>
+        </div>
+        <div class="category-actions">
+          <button (click)="openEditForm(category)" class="btn-edit">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button (click)="deleteCategory(category.id!)" class="btn-delete">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    } @empty {
+      <div class="empty-state">
+        <i class="fas fa-tags"></i>
+        <p>Aucune catégorie</p>
+        <button (click)="openAddForm()" class="btn-add-empty">
+          <i class="fas fa-plus"></i> Créer la première catégorie
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (showForm) {
+    <div class="modal-overlay" (click)="closeForm()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>{{ editingCategory ? 'Modifier la catégorie' : 'Ajouter une catégorie' }}</h2>
+          <button (click)="closeForm()" class="btn-close">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <form (ngSubmit)="saveCategory()" class="category-form">
+          <div class="form-group">
+            <label for="name">Nom *</label>
+            <input
+              type="text"
+              id="name"
+              [(ngModel)]="newCategory.name"
+              name="name"
+              required
+              placeholder="Ex: Électronique"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea
+              id="description"
+              [(ngModel)]="newCategory.description"
+              name="description"
+              rows="3"
+              placeholder="Description de la catégorie..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Icône</label>
+            <div class="icon-picker">
+              @for (icon of iconOptions; track icon) {
+                <button
+                  type="button"
+                  class="icon-option"
+                  [class.selected]="newCategory.icon === icon"
+                  (click)="newCategory.icon = icon"
+                >
+                  <i [class]="icon"></i>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" (click)="closeForm()" class="btn-cancel">Annuler</button>
+            <button type="submit" class="btn-submit">
+              <i class="fas fa-save"></i>
+              {{ editingCategory ? 'Mettre à jour' : 'Ajouter' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

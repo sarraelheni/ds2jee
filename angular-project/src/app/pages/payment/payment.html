@@ -1,0 +1,277 @@
+<div class="payment-page">
+  <div class="container">
+    <!-- Progress Steps -->
+    <div class="checkout-steps">
+      <div class="step completed">
+        <div class="step-icon"><i class="fas fa-shopping-cart"></i></div>
+        <span>Panier</span>
+      </div>
+      <div class="step-line completed"></div>
+      <div class="step active">
+        <div class="step-icon"><i class="fas fa-credit-card"></i></div>
+        <span>Paiement</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step">
+        <div class="step-icon"><i class="fas fa-check"></i></div>
+        <span>Confirmation</span>
+      </div>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-state">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>Chargement de la commande...</p>
+      </div>
+    } @else if (order) {
+      <div class="payment-layout">
+        <!-- Payment Form -->
+        <div class="payment-form">
+          <h2>
+            <i class="fas fa-credit-card"></i>
+            Mode de paiement
+          </h2>
+
+          <!-- Payment Methods -->
+          <div class="payment-methods">
+            <label class="payment-method" [class.active]="paymentMethod === 'card'">
+              <input type="radio" name="paymentMethod" value="card" [(ngModel)]="paymentMethod" />
+              <div class="method-content">
+                <div class="method-icon">
+                  <i class="fas fa-credit-card"></i>
+                </div>
+                <div class="method-info">
+                  <strong>Carte bancaire</strong>
+                  <span>Visa, Mastercard, CB</span>
+                </div>
+                <div class="method-logos">
+                  <i class="fab fa-cc-visa"></i>
+                  <i class="fab fa-cc-mastercard"></i>
+                </div>
+              </div>
+            </label>
+
+            <label class="payment-method" [class.active]="paymentMethod === 'paypal'">
+              <input type="radio" name="paymentMethod" value="paypal" [(ngModel)]="paymentMethod" />
+              <div class="method-content">
+                <div class="method-icon paypal">
+                  <i class="fab fa-paypal"></i>
+                </div>
+                <div class="method-info">
+                  <strong>PayPal</strong>
+                  <span>Paiement sécurisé</span>
+                </div>
+                <i class="fab fa-cc-paypal method-logo-single"></i>
+              </div>
+            </label>
+
+            <label class="payment-method" [class.active]="paymentMethod === 'bank_transfer'">
+              <input type="radio" name="paymentMethod" value="bank_transfer" [(ngModel)]="paymentMethod" />
+              <div class="method-content">
+                <div class="method-icon bank">
+                  <i class="fas fa-university"></i>
+                </div>
+                <div class="method-info">
+                  <strong>Virement bancaire</strong>
+                  <span>Paiement sous 48h</span>
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Card Form -->
+          @if (paymentMethod === 'card') {
+            <form class="card-form" (ngSubmit)="processPayment()" #paymentForm="ngForm">
+              <div class="form-group">
+                <label for="cardNumber">Numéro de carte</label>
+                <div class="card-input">
+                  <input
+                    type="text"
+                    id="cardNumber"
+                    name="cardNumber"
+                    [(ngModel)]="cardNumber"
+                    required
+                    placeholder="1234 5678 9012 3456"
+                    maxlength="19"
+                    (input)="formatCardNumber($event)"
+                  />
+                  <i class="fas fa-lock"></i>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cardHolder">Titulaire de la carte</label>
+                <input
+                  type="text"
+                  id="cardHolder"
+                  name="cardHolder"
+                  [(ngModel)]="cardHolder"
+                  required
+                  placeholder="NOM PRÉNOM"
+                  style="text-transform: uppercase;"
+                />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="expiry">Date d'expiration</label>
+                  <input
+                    type="text"
+                    id="expiry"
+                    name="expiry"
+                    [(ngModel)]="expiry"
+                    required
+                    placeholder="MM/AA"
+                    maxlength="5"
+                    (input)="formatExpiry($event)"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="cvv">CVV</label>
+                  <div class="cvv-input">
+                    <input
+                      type="password"
+                      id="cvv"
+                      name="cvv"
+                      [(ngModel)]="cvv"
+                      required
+                      placeholder="123"
+                      maxlength="4"
+                    />
+                    <i class="fas fa-question-circle" title="3 chiffres au dos de votre carte"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <a [routerLink]="['/cart']" class="btn-back">
+                  <i class="fas fa-arrow-left"></i>
+                  Retour au panier
+                </a>
+                <button type="submit" class="btn-pay" [disabled]="!paymentForm.valid || isProcessing">
+                  @if (isProcessing) {
+                    <i class="fas fa-spinner fa-spin"></i>
+                    Traitement...
+                  } @else {
+                    <i class="fas fa-lock"></i>
+                    Payer {{ order.total | currency:'TND':'symbol':'1.2-2' }}
+                  }
+                </button>
+              </div>
+            </form>
+          }
+
+          <!-- PayPal -->
+          @if (paymentMethod === 'paypal') {
+            <div class="alt-payment">
+              <p>Vous allez être redirigé vers PayPal pour finaliser votre paiement.</p>
+              <div class="form-actions">
+                <a [routerLink]="['/cart']" class="btn-back">
+                  <i class="fas fa-arrow-left"></i>
+                  Retour au panier
+                </a>
+                <button class="btn-paypal" (click)="processPayment()" [disabled]="isProcessing">
+                  @if (isProcessing) {
+                    <i class="fas fa-spinner fa-spin"></i>
+                  } @else {
+                    <i class="fab fa-paypal"></i>
+                    Payer avec PayPal
+                  }
+                </button>
+              </div>
+            </div>
+          }
+
+          <!-- Bank Transfer -->
+          @if (paymentMethod === 'bank_transfer') {
+            <div class="alt-payment">
+              <div class="bank-info">
+                <h4>Informations bancaires</h4>
+                <p><strong>IBAN:</strong> FR76 1234 5678 9012 3456 7890 123</p>
+                <p><strong>BIC:</strong> BNPAFRPP</p>
+                <p><strong>Référence:</strong> {{ order.id }}</p>
+              </div>
+              <p class="bank-note">Votre commande sera validée dès réception du paiement.</p>
+              <div class="form-actions">
+                <a [routerLink]="['/cart']" class="btn-back">
+                  <i class="fas fa-arrow-left"></i>
+                  Retour au panier
+                </a>
+                <button class="btn-confirm" (click)="processPayment()" [disabled]="isProcessing">
+                  @if (isProcessing) {
+                    <i class="fas fa-spinner fa-spin"></i>
+                  } @else {
+                    <i class="fas fa-check"></i>
+                    Confirmer la commande
+                  }
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Order Summary -->
+        <div class="order-summary">
+          <h2>Récapitulatif</h2>
+
+          <div class="order-info">
+            <div class="info-row">
+              <span>Commande</span>
+              <span class="order-id">#{{ order.id }}</span>
+            </div>
+          </div>
+
+
+          <!-- Order Items -->
+          @if (order.orderItems && order.orderItems.length > 0) {
+            <div class="order-items-list">
+              <h4><i class="fas fa-box"></i> Articles ({{ getItemsCount() }})</h4>
+              @for (item of order.orderItems; track item.id) {
+                <div class="order-item-row">
+                  <span class="item-qty">{{ item.qty }}x</span>
+                  <span class="item-info">
+                    @if (item.variant) {
+                      {{ item.variant.sku || 'Article' }}
+                      @if (item.variant.color || item.variant.size) {
+                        <small>({{ item.variant.color }} {{ item.variant.size }})</small>
+                      }
+                    } @else {
+                      Article
+                    }
+                  </span>
+                  <span class="item-price">{{ (item.unitPriceSnapshot || 0) * item.qty | currency:'TND':'symbol':'1.2-2' }}</span>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="summary-details">
+            <div class="summary-total">
+              <span>Total</span>
+              <span>{{ order.total | currency:'TND':'symbol':'1.2-2' }}</span>
+            </div>
+          </div>
+
+          @if (errorMessage) {
+            <div class="error-message">
+              <i class="fas fa-exclamation-circle"></i>
+              {{ errorMessage }}
+            </div>
+          }
+
+          <div class="secure-payment">
+            <i class="fas fa-shield-alt"></i>
+            <span>Paiement sécurisé par cryptage SSL</span>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="not-found">
+        <i class="fas fa-exclamation-circle"></i>
+        <h2>Commande introuvable</h2>
+        <p>Cette commande n'existe pas ou a expiré.</p>
+        <a routerLink="/cart" class="btn-back-home">Retour au panier</a>
+      </div>
+    }
+  </div>
+</div>

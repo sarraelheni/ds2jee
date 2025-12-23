@@ -1,0 +1,135 @@
+<div class="admin-order-detail">
+  <div class="page-header">
+    <a routerLink="/admin/orders" class="back-link">
+      <i class="fas fa-arrow-left"></i> Retour aux commandes
+    </a>
+    @if (order) {
+      <h1>
+        <i class="fas fa-shopping-cart"></i>
+        Commande #{{ order.id }}
+      </h1>
+    }
+  </div>
+
+  @if (order) {
+    <div class="order-grid">
+      <div class="order-main">
+        <div class="section">
+          <h2><i class="fas fa-box"></i> Articles commandés</h2>
+          <div class="items-list">
+            @for (item of orderItems; track item.id) {
+              <div class="order-item">
+                <img [src]="item.productImage || 'assets/placeholder.svg'" [alt]="item.productName" />
+                <div class="item-info">
+                  <h4>{{ item.productName }}</h4>
+                  @if (item.size || item.color) {
+                    <p class="item-variant">
+                      @if (item.color) { Couleur: {{ item.color }} }
+                      @if (item.color && item.size) { | }
+                      @if (item.size) { Taille: {{ item.size }} }
+                    </p>
+                  }
+                </div>
+                <div class="item-qty">x{{ item.quantity }}</div>
+                <div class="item-price">{{ item.price * item.quantity | number:'1.2-2' }} TND</div>
+              </div>
+            } @empty {
+              <p class="no-items">Aucun article</p>
+            }
+          </div>
+          <div class="order-totals">
+            <div class="total-row">
+              <span>Sous-total</span>
+              <span>{{ order.total | number:'1.2-2' }} TND</span>
+            </div>
+            <div class="total-row">
+              <span>Livraison</span>
+              <span>{{ order.shippingCost || 0 | number:'1.2-2' }} TND</span>
+            </div>
+            <div class="total-row final">
+              <span>Total</span>
+              <span>{{ order.total | number:'1.2-2' }} TND</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-sidebar">
+        <div class="section status-section">
+          <h2><i class="fas fa-info-circle"></i> Statut</h2>
+          <div class="current-status">
+            <span class="status-badge" [class]="order.status.toLowerCase()">
+              {{ getStatusLabel(order.status) }}
+            </span>
+          </div>
+
+          <div class="status-actions">
+            <label>Changer le statut:</label>
+            <select [(ngModel)]="order.status" (change)="updateStatus(order.status)" [disabled]="isLoading">
+              @for (status of statusOptions; track status.value) {
+                <option [value]="status.value">{{ status.label }}</option>
+              }
+            </select>
+
+            @if (getNextStatus()) {
+              <button
+                (click)="updateStatus(getNextStatus()!)"
+                class="btn-next-status"
+                [disabled]="isLoading"
+              >
+                @if (isLoading) {
+                  <i class="fas fa-spinner fa-spin"></i>
+                } @else {
+                  <i class="fas fa-arrow-right"></i>
+                }
+                Passer à "{{ getStatusLabel(getNextStatus()!) }}"
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="section">
+          <h2><i class="fas fa-user"></i> Client</h2>
+          <div class="customer-info">
+            <p><strong>{{ order.customerName || 'Non renseigné' }}</strong></p>
+            <p>{{ order.customerEmail || '-' }}</p>
+            <p>{{ order.customerPhone || '-' }}</p>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2><i class="fas fa-map-marker-alt"></i> Adresse de livraison</h2>
+          <div class="address-info">
+            <p>{{ order.shippingAddress || 'Non renseignée' }}</p>
+            <p>{{ order.shippingCity }} {{ order.shippingPostalCode }}</p>
+            <p>{{ order.shippingCountry }}</p>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2><i class="fas fa-calendar"></i> Informations</h2>
+          <div class="order-meta">
+            <div class="meta-row">
+              <span>Date de commande</span>
+              <span>{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="meta-row">
+              <span>Méthode de paiement</span>
+              <span>{{ order.paymentMethod || 'Carte bancaire' }}</span>
+            </div>
+            @if (order.notes) {
+              <div class="meta-row notes">
+                <span>Notes</span>
+                <span>{{ order.notes }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="loading">
+      <i class="fas fa-spinner fa-spin"></i> Chargement...
+    </div>
+  }
+</div>

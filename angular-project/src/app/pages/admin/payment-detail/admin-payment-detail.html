@@ -1,0 +1,145 @@
+<div class="admin-payment-detail">
+  <div class="page-header">
+    <a routerLink="/admin/payments" class="back-link">
+      <i class="fas fa-arrow-left"></i> Retour aux paiements
+    </a>
+    @if (payment) {
+      <h1>
+        <i class="fas fa-credit-card"></i>
+        Paiement #{{ payment.id }}
+      </h1>
+    }
+  </div>
+
+  @if (payment) {
+    <div class="payment-grid">
+      <div class="payment-main">
+        <div class="section">
+          <h2><i class="fas fa-info-circle"></i> Détails du paiement</h2>
+          <div class="payment-info-grid">
+            <div class="info-item">
+              <span class="label">ID Transaction</span>
+              <span class="value mono">{{ payment.transactionId || 'N/A' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Montant</span>
+              <span class="value amount">{{ payment.amount | number:'1.2-2' }} TND</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Méthode</span>
+              <span class="value">
+                <i [class]="getMethodIcon(payment.method)"></i>
+                {{ payment.method || 'Carte bancaire' }}
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="label">Date</span>
+              <span class="value">{{ payment.createdAt | date:'dd/MM/yyyy à HH:mm' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Statut</span>
+              <span class="status-badge" [class]="payment.status.toLowerCase()">
+                {{ getStatusLabel(payment.status) }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        @if (order) {
+          <div class="section">
+            <h2><i class="fas fa-shopping-cart"></i> Commande associée</h2>
+            <div class="order-summary">
+              <div class="order-header">
+                <div>
+                  <strong>Commande #{{ order.id }}</strong>
+                  <span class="order-status" [class]="order.status.toLowerCase()">{{ order.status }}</span>
+                </div>
+                <a [routerLink]="['/admin/orders', order.id]" class="btn-view-order">
+                  Voir la commande <i class="fas fa-arrow-right"></i>
+                </a>
+              </div>
+              <div class="order-details">
+                <div class="detail">
+                  <span class="label">Client</span>
+                  <span>{{ order.customerName || 'Non renseigné' }}</span>
+                </div>
+                <div class="detail">
+                  <span class="label">Email</span>
+                  <span>{{ order.customerEmail || '-' }}</span>
+                </div>
+                <div class="detail">
+                  <span class="label">Total commande</span>
+                  <span>{{ order.totalAmount | number:'1.2-2' }} TND</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="payment-sidebar">
+        <div class="section">
+          <h2><i class="fas fa-cogs"></i> Actions</h2>
+          <div class="status-control">
+            <label>Statut du paiement</label>
+            <select [(ngModel)]="payment.status" (change)="updateStatus(payment.status)" [disabled]="isLoading">
+              @for (status of statusOptions; track status.value) {
+                <option [value]="status.value">{{ status.label }}</option>
+              }
+            </select>
+          </div>
+
+          @if (payment.status === 'COMPLETED') {
+            <button (click)="refundPayment()" class="btn-refund" [disabled]="isLoading">
+              <i class="fas fa-undo"></i> Rembourser
+            </button>
+          }
+        </div>
+
+        <div class="section">
+          <h2><i class="fas fa-history"></i> Historique</h2>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <span class="timeline-date">{{ payment.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                <span class="timeline-text">Paiement initié</span>
+              </div>
+            </div>
+            @if (payment.status === 'COMPLETED' || payment.status === 'REFUNDED') {
+              <div class="timeline-item">
+                <div class="timeline-dot success"></div>
+                <div class="timeline-content">
+                  <span class="timeline-date">{{ payment.completedAt || payment.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                  <span class="timeline-text">Paiement complété</span>
+                </div>
+              </div>
+            }
+            @if (payment.status === 'REFUNDED') {
+              <div class="timeline-item">
+                <div class="timeline-dot refund"></div>
+                <div class="timeline-content">
+                  <span class="timeline-date">{{ payment.refundedAt || payment.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                  <span class="timeline-text">Paiement remboursé</span>
+                </div>
+              </div>
+            }
+            @if (payment.status === 'FAILED') {
+              <div class="timeline-item">
+                <div class="timeline-dot failed"></div>
+                <div class="timeline-content">
+                  <span class="timeline-date">{{ payment.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                  <span class="timeline-text">Paiement échoué</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="loading">
+      <i class="fas fa-spinner fa-spin"></i> Chargement...
+    </div>
+  }
+</div>

@@ -1,0 +1,192 @@
+<div class="account-container">
+  <!-- Sidebar -->
+  <aside class="account-sidebar">
+    <div class="user-card">
+      <div class="user-avatar">
+        <i class="fas fa-user"></i>
+      </div>
+      <h3>Mon Compte</h3>
+    </div>
+
+    <nav class="account-nav">
+      <a routerLink="/account" class="nav-item">
+        <i class="fas fa-user-circle"></i>
+        <span>Mon Profil</span>
+      </a>
+      <a routerLink="/account/orders" class="nav-item active">
+        <i class="fas fa-shopping-bag"></i>
+        <span>Mes Commandes</span>
+      </a>
+      <a routerLink="/cart" class="nav-item">
+        <i class="fas fa-heart"></i>
+        <span>Ma Liste de Souhaits</span>
+      </a>
+      <a routerLink="/" class="nav-item">
+        <i class="fas fa-map-marker-alt"></i>
+        <span>Mes Adresses</span>
+      </a>
+      <button class="nav-item logout" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Déconnexion</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="account-main">
+    @if (order) {
+      <!-- Breadcrumb -->
+      <div class="breadcrumb">
+        <a routerLink="/account/orders"><i class="fas fa-arrow-left"></i> Mes Commandes</a>
+        <span>/ Commande #{{ order.id }}</span>
+      </div>
+
+      <div class="page-header">
+        <div class="header-info">
+          <h1>Commande #{{ order.id }}</h1>
+          <span class="order-date">Passée le {{ formatDate(order.createdAt) }}</span>
+        </div>
+        <span class="order-status" [ngClass]="getStatusClass(order.status)">
+          {{ getStatusLabel(order.status) }}
+        </span>
+      </div>
+
+      <!-- Progress Tracker -->
+      @if (order.status !== 'cancelled') {
+        <div class="progress-tracker">
+          @for (step of getProgressSteps(); track step.label) {
+            <div class="progress-step" [class.completed]="step.completed" [class.active]="step.active">
+              <div class="step-icon">
+                <i [class]="step.icon"></i>
+              </div>
+              <span class="step-label">{{ step.label }}</span>
+            </div>
+          }
+          <div class="progress-line">
+            <div class="progress-fill" [style.width]="getProgressWidth()"></div>
+          </div>
+        </div>
+      }
+
+      <div class="order-content">
+        <!-- Order Items -->
+        <section class="order-section">
+          <h2><i class="fas fa-box"></i> Articles commandés</h2>
+          <div class="items-list">
+            @for (item of order.items; track item.productId) {
+              <div class="order-item">
+                <img [src]="item.productImage" [alt]="item.productName" />
+                <div class="item-info">
+                  <h4>{{ item.productName }}</h4>
+                  @if (item.size || item.color) {
+                    <div class="item-variants">
+                      @if (item.size) {
+                        <span>Taille: {{ item.size }}</span>
+                      }
+                      @if (item.color) {
+                        <span>Couleur: {{ item.color }}</span>
+                      }
+                    </div>
+                  }
+                  <span class="item-qty">Quantité: {{ item.quantity }}</span>
+                </div>
+                <div class="item-price">
+                  <span class="unit-price">{{ item.price.toFixed(2) }} DT</span>
+                  <span class="total-price">{{ (item.price * item.quantity).toFixed(2) }} DT</span>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Order Summary -->
+        <div class="order-details-grid">
+          <!-- Shipping Address -->
+          <section class="order-section">
+            <h2><i class="fas fa-map-marker-alt"></i> Adresse de livraison</h2>
+            <div class="address-card">
+              <p class="address-name">{{ order.shippingAddress.firstName }} {{ order.shippingAddress.lastName }}</p>
+              <p>{{ order.shippingAddress.address }}</p>
+              <p>{{ order.shippingAddress.postalCode }} {{ order.shippingAddress.city }}</p>
+              <p>{{ order.shippingAddress.country }}</p>
+              <p class="address-phone"><i class="fas fa-phone"></i> {{ order.shippingAddress.phone }}</p>
+            </div>
+          </section>
+
+          <!-- Payment Info -->
+          <section class="order-section">
+            <h2><i class="fas fa-credit-card"></i> Paiement</h2>
+            @if (payment) {
+              <div class="payment-card">
+                <div class="payment-row">
+                  <span>Méthode</span>
+                  <span>{{ getPaymentMethodLabel(payment.method) }}</span>
+                </div>
+                <div class="payment-row">
+                  <span>Statut</span>
+                  <span class="payment-status" [class.paid]="payment.status === 'completed'">
+                    {{ getPaymentStatusLabel(payment.status) }}
+                  </span>
+                </div>
+                @if (payment.transactionId) {
+                  <div class="payment-row">
+                    <span>Transaction</span>
+                    <span class="transaction-id">{{ payment.transactionId }}</span>
+                  </div>
+                }
+                <div class="payment-row">
+                  <span>Date</span>
+                  <span>{{ formatDate(payment.createdAt) }}</span>
+                </div>
+              </div>
+            } @else {
+              <div class="payment-card">
+                <p class="no-payment">Paiement en attente</p>
+              </div>
+            }
+          </section>
+        </div>
+
+        <!-- Order Total -->
+        <section class="order-section total-section">
+          <h2><i class="fas fa-receipt"></i> Récapitulatif</h2>
+          <div class="total-breakdown">
+            <div class="total-row">
+              <span>Sous-total</span>
+              <span>{{ order.subtotal.toFixed(2) }} DT</span>
+            </div>
+            <div class="total-row">
+              <span>Livraison</span>
+              <span>{{ order.shipping > 0 ? order.shipping.toFixed(2) + ' DT' : 'Gratuite' }}</span>
+            </div>
+            @if (order.discount > 0) {
+              <div class="total-row discount">
+                <span>Remise</span>
+                <span>-{{ order.discount.toFixed(2) }} DT</span>
+              </div>
+            }
+            <div class="total-row grand-total">
+              <span>Total</span>
+              <span>{{ order.total.toFixed(2) }} DT</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Actions -->
+      <div class="order-actions">
+        <button class="btn-secondary">
+          <i class="fas fa-download"></i> Télécharger la facture
+        </button>
+        <button class="btn-secondary">
+          <i class="fas fa-headset"></i> Contacter le support
+        </button>
+        @if (order.status === 'delivered') {
+          <button class="btn-primary">
+            <i class="fas fa-redo"></i> Commander à nouveau
+          </button>
+        }
+      </div>
+    }
+  </main>
+</div>

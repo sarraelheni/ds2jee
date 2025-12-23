@@ -1,0 +1,138 @@
+<div class="account-container">
+  <!-- Sidebar -->
+  <aside class="account-sidebar">
+    <div class="user-card">
+      <div class="user-avatar">
+        <i class="fas fa-user"></i>
+      </div>
+      <h3>Mon Compte</h3>
+    </div>
+
+    <nav class="account-nav">
+      <a routerLink="/account" class="nav-item">
+        <i class="fas fa-user-circle"></i>
+        <span>Mon Profil</span>
+      </a>
+      <a routerLink="/account/orders" class="nav-item active">
+        <i class="fas fa-shopping-bag"></i>
+        <span>Mes Commandes</span>
+      </a>
+      <a routerLink="/cart" class="nav-item">
+        <i class="fas fa-heart"></i>
+        <span>Ma Liste de Souhaits</span>
+      </a>
+      <a routerLink="/" class="nav-item">
+        <i class="fas fa-map-marker-alt"></i>
+        <span>Mes Adresses</span>
+      </a>
+      <button class="nav-item logout" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Déconnexion</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="account-main">
+    <div class="page-header">
+      <h1>Mes Commandes</h1>
+      <p>Consultez l'historique de vos commandes</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="orders-filters">
+      <button
+        class="filter-btn"
+        [class.active]="activeFilter === 'all'"
+        (click)="filterOrders('all')"
+      >
+        Toutes ({{ orders.length }})
+      </button>
+      <button
+        class="filter-btn"
+        [class.active]="activeFilter === 'pending'"
+        (click)="filterOrders('pending')"
+      >
+        En attente
+      </button>
+      <button
+        class="filter-btn"
+        [class.active]="activeFilter === 'confirmed'"
+        (click)="filterOrders('confirmed')"
+      >
+        Confirmées
+      </button>
+      <button
+        class="filter-btn"
+        [class.active]="activeFilter === 'shipped'"
+        (click)="filterOrders('shipped')"
+      >
+        Expédiées
+      </button>
+      <button
+        class="filter-btn"
+        [class.active]="activeFilter === 'delivered'"
+        (click)="filterOrders('delivered')"
+      >
+        Livrées
+      </button>
+    </div>
+
+    <!-- Orders List -->
+    @if (filteredOrders.length === 0) {
+      <div class="empty-orders">
+        <i class="fas fa-shopping-bag"></i>
+        <h3>Aucune commande</h3>
+        <p>Vous n'avez pas encore passé de commande</p>
+        <a routerLink="/catalog" class="btn-shop">
+          <i class="fas fa-shopping-cart"></i>
+          Commencer vos achats
+        </a>
+      </div>
+    } @else {
+      <div class="orders-list">
+        @for (order of filteredOrders; track order.id) {
+          <div class="order-card">
+            <div class="order-header">
+              <div class="order-info">
+                <span class="order-number">Commande #{{ order.id }}</span>
+                <span class="order-date">{{ formatDate(order.createdAt) }}</span>
+              </div>
+              <span class="order-status" [ngClass]="getStatusClass(order.status)">
+                {{ getStatusLabel(order.status) }}
+              </span>
+            </div>
+
+            <div class="order-items">
+              @for (item of order.items.slice(0, 3); track item.productId) {
+                <div class="order-item">
+                  <img [src]="item.productImage" [alt]="item.productName" />
+                  <div class="item-details">
+                    <span class="item-name">{{ item.productName }}</span>
+                    <span class="item-qty">Qté: {{ item.quantity }}</span>
+                  </div>
+                </div>
+              }
+              @if (order.items.length > 3) {
+                <div class="more-items">
+                  +{{ order.items.length - 3 }} autre(s) article(s)
+                </div>
+              }
+            </div>
+
+            <div class="order-footer">
+              <div class="order-summary">
+                <span class="items-count">{{ getTotalItems(order) }} article(s)</span>
+                <span class="order-total">{{ order.total.toFixed(2) }} DT</span>
+              </div>
+              <a [routerLink]="['/account/orders', order.id]" class="btn-details">
+                Voir les détails
+                <i class="fas fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </main>
+</div>

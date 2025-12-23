@@ -1,0 +1,190 @@
+<div class="register-container">
+  <!-- Left Side - Branding -->
+  <div class="register-branding">
+    <div class="brand-content">
+      <div class="logo">
+        <i class="fas fa-shopping-bag"></i>
+        <span>ShopZone</span>
+      </div>
+      <h1>Rejoignez notre communauté</h1>
+      <p>Créez votre compte et profitez d'avantages exclusifs : promotions réservées, suivi de commandes et bien plus encore.</p>
+      <div class="features">
+        <div class="feature">
+          <i class="fas fa-gift"></i>
+          <span>Offres Exclusives</span>
+        </div>
+        <div class="feature">
+          <i class="fas fa-history"></i>
+          <span>Suivi Commandes</span>
+        </div>
+        <div class="feature">
+          <i class="fas fa-heart"></i>
+          <span>Liste de Souhaits</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side - Register Form -->
+  <div class="register-form-container">
+    <div class="register-form-wrapper">
+      <div class="form-header">
+        <h2>Créer un compte</h2>
+        <p>Remplissez le formulaire pour vous inscrire</p>
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert-error">
+          <i class="fas fa-exclamation-circle"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <form (ngSubmit)="onRegister()" #registerForm="ngForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">Prénom</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user"></i>
+              <input
+                type="text"
+                id="firstName"
+                name="firstName"
+                [(ngModel)]="user.firstName"
+                placeholder="Votre prénom"
+                required
+                minlength="2"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="lastName">Nom</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user"></i>
+              <input
+                type="text"
+                id="lastName"
+                name="lastName"
+                [(ngModel)]="user.lastName"
+                placeholder="Votre nom"
+                required
+                minlength="2"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Adresse Email</label>
+          <div class="input-wrapper">
+            <i class="fas fa-envelope"></i>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              [(ngModel)]="user.email"
+              placeholder="votreemail@exemple.com"
+              required
+              email
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mot de passe</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock"></i>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              name="password"
+              [(ngModel)]="user.password"
+              placeholder="Minimum 6 caractères"
+              required
+              minlength="6"
+            />
+            <button type="button" class="toggle-password" (click)="showPassword = !showPassword">
+              <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirmer le mot de passe</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock"></i>
+            <input
+              [type]="showConfirmPassword ? 'text' : 'password'"
+              id="confirmPassword"
+              name="confirmPassword"
+              [(ngModel)]="confirmPassword"
+              placeholder="Confirmez votre mot de passe"
+              required
+            />
+            <button type="button" class="toggle-password" (click)="showConfirmPassword = !showConfirmPassword">
+              <i [class]="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </button>
+          </div>
+          @if (confirmPassword && user.password !== confirmPassword) {
+            <span class="error-message">Les mots de passe ne correspondent pas</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="role">Type de compte</label>
+          <div class="input-wrapper select-wrapper">
+            <i class="fas fa-user-tag"></i>
+            <select
+              id="role"
+              name="role"
+              [(ngModel)]="user.role"
+              required
+            >
+              <option value="CUSTOMER">Client</option>
+              <option value="VENDOR">Vendeur</option>
+            </select>
+            <i class="fas fa-chevron-down select-arrow"></i>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <label class="terms-checkbox">
+            <input type="checkbox" [(ngModel)]="acceptTerms" name="acceptTerms" required />
+            <span class="checkmark"></span>
+            J'accepte les <a href="#">conditions générales</a> et la <a href="#">politique de confidentialité</a>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-register" [disabled]="!registerForm.valid || user.password !== confirmPassword || !acceptTerms || isLoading">
+          @if (isLoading) {
+            <i class="fas fa-spinner fa-spin"></i>
+            <span>Création en cours...</span>
+          } @else {
+            <span>Créer mon compte</span>
+            <i class="fas fa-arrow-right"></i>
+          }
+        </button>
+      </form>
+
+      <div class="divider">
+        <span>ou s'inscrire avec</span>
+      </div>
+
+      <div class="social-login">
+        <button class="btn-social btn-google">
+          <i class="fab fa-google"></i>
+          <span>Google</span>
+        </button>
+        <button class="btn-social btn-facebook">
+          <i class="fab fa-facebook-f"></i>
+          <span>Facebook</span>
+        </button>
+      </div>
+
+      <div class="login-link">
+        <p>Vous avez déjà un compte ? <a routerLink="/login">Se connecter</a></p>
+      </div>
+    </div>
+  </div>
+</div>

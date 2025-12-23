@@ -1,0 +1,228 @@
+<div class="account-container">
+  <!-- Sidebar -->
+  <aside class="account-sidebar">
+    <div class="user-card">
+      <div class="user-avatar">
+        <i class="fas fa-user"></i>
+      </div>
+      @if (user) {
+        <h3>{{ user.firstName }} {{ user.lastName }}</h3>
+        <span class="user-role">{{ getRoleLabel() }}</span>
+      }
+    </div>
+
+    <nav class="account-nav">
+      <a routerLink="/account" class="nav-item active">
+        <i class="fas fa-user-circle"></i>
+        <span>Mon Profil</span>
+      </a>
+      <a routerLink="/account/orders" class="nav-item">
+        <i class="fas fa-shopping-bag"></i>
+        <span>Mes Commandes</span>
+      </a>
+      <a routerLink="/cart" class="nav-item">
+        <i class="fas fa-heart"></i>
+        <span>Ma Liste de Souhaits</span>
+      </a>
+      <a routerLink="/" class="nav-item">
+        <i class="fas fa-map-marker-alt"></i>
+        <span>Mes Adresses</span>
+      </a>
+      <button class="nav-item logout" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Déconnexion</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="account-main">
+    <div class="page-header">
+      <h1>Mon Profil</h1>
+      <p>Gérez vos informations personnelles</p>
+    </div>
+
+    @if (successMessage) {
+      <div class="alert alert-success">
+        <i class="fas fa-check-circle"></i>
+        <span>{{ successMessage }}</span>
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="alert alert-error">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <!-- Profile Info Section -->
+    <section class="profile-section">
+      <div class="section-header">
+        <h2><i class="fas fa-id-card"></i> Informations Personnelles</h2>
+        @if (!isEditing) {
+          <button class="btn-edit" (click)="startEditing()">
+            <i class="fas fa-pen"></i> Modifier
+          </button>
+        }
+      </div>
+
+      @if (!isEditing) {
+        <div class="profile-info">
+          <div class="info-row">
+            <div class="info-item">
+              <label>Prénom</label>
+              <p>{{ user?.firstName }}</p>
+            </div>
+            <div class="info-item">
+              <label>Nom</label>
+              <p>{{ user?.lastName }}</p>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-item full-width">
+              <label>Email</label>
+              <p>{{ user?.email }}</p>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-item">
+              <label>Type de compte</label>
+              <p>{{ getRoleLabel() }}</p>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <form class="edit-form" (ngSubmit)="saveProfile()">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName">Prénom</label>
+              <input
+                type="text"
+                id="firstName"
+                [(ngModel)]="editForm.firstName"
+                name="firstName"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="lastName">Nom</label>
+              <input
+                type="text"
+                id="lastName"
+                [(ngModel)]="editForm.lastName"
+                name="lastName"
+                required
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              [(ngModel)]="editForm.email"
+              name="email"
+              required
+            />
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="cancelEditing()">Annuler</button>
+            <button type="submit" class="btn-save" [disabled]="isLoading">
+              @if (isLoading) {
+                <i class="fas fa-spinner fa-spin"></i> Enregistrement...
+              } @else {
+                <i class="fas fa-save"></i> Enregistrer
+              }
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+
+    <!-- Password Section -->
+    <section class="profile-section">
+      <div class="section-header">
+        <h2><i class="fas fa-lock"></i> Sécurité</h2>
+        @if (!isChangingPassword) {
+          <button class="btn-edit" (click)="startChangingPassword()">
+            <i class="fas fa-key"></i> Changer le mot de passe
+          </button>
+        }
+      </div>
+
+      @if (!isChangingPassword) {
+        <div class="profile-info">
+          <div class="info-item">
+            <label>Mot de passe</label>
+            <p>••••••••••</p>
+          </div>
+        </div>
+      } @else {
+        <form class="edit-form" (ngSubmit)="changePassword()">
+          <div class="form-group">
+            <label for="currentPassword">Mot de passe actuel</label>
+            <div class="input-wrapper">
+              <input
+                [type]="showCurrentPassword ? 'text' : 'password'"
+                id="currentPassword"
+                [(ngModel)]="passwordForm.currentPassword"
+                name="currentPassword"
+                required
+              />
+              <button type="button" class="toggle-password" (click)="showCurrentPassword = !showCurrentPassword">
+                <i [class]="showCurrentPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+              </button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="newPassword">Nouveau mot de passe</label>
+              <div class="input-wrapper">
+                <input
+                  [type]="showNewPassword ? 'text' : 'password'"
+                  id="newPassword"
+                  [(ngModel)]="passwordForm.newPassword"
+                  name="newPassword"
+                  required
+                  minlength="6"
+                />
+                <button type="button" class="toggle-password" (click)="showNewPassword = !showNewPassword">
+                  <i [class]="showNewPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="confirmPassword">Confirmer le mot de passe</label>
+              <div class="input-wrapper">
+                <input
+                  [type]="showConfirmPassword ? 'text' : 'password'"
+                  id="confirmPassword"
+                  [(ngModel)]="passwordForm.confirmPassword"
+                  name="confirmPassword"
+                  required
+                />
+                <button type="button" class="toggle-password" (click)="showConfirmPassword = !showConfirmPassword">
+                  <i [class]="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          @if (passwordForm.newPassword && passwordForm.confirmPassword && passwordForm.newPassword !== passwordForm.confirmPassword) {
+            <p class="error-text">Les mots de passe ne correspondent pas</p>
+          }
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="cancelChangingPassword()">Annuler</button>
+            <button type="submit" class="btn-save" [disabled]="isLoading || passwordForm.newPassword !== passwordForm.confirmPassword">
+              @if (isLoading) {
+                <i class="fas fa-spinner fa-spin"></i> Modification...
+              } @else {
+                <i class="fas fa-save"></i> Modifier
+              }
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+  </main>
+</div>

@@ -1,0 +1,98 @@
+<div class="category-page">
+  @if (category) {
+    <!-- Category Hero -->
+    <section class="category-hero" [style.background-image]="'url(' + category.image + ')'">
+      <div class="hero-overlay"></div>
+      <div class="container">
+        <nav class="breadcrumb">
+          <a routerLink="/">Accueil</a>
+          <i class="fas fa-chevron-right"></i>
+          <a routerLink="/catalog">Catalogue</a>
+          <i class="fas fa-chevron-right"></i>
+          <span>{{ category.name }}</span>
+        </nav>
+        <div class="hero-content">
+          <i [class]="category.icon"></i>
+          <h1>{{ category.name }}</h1>
+          <p>{{ products.length }} produits disponibles</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products-section">
+      <div class="container">
+        <div class="section-toolbar">
+          <div class="view-options">
+            <button
+              [class.active]="viewMode === 'grid'"
+              (click)="viewMode = 'grid'"
+            >
+              <i class="fas fa-th"></i>
+            </button>
+            <button
+              [class.active]="viewMode === 'list'"
+              (click)="viewMode = 'list'"
+            >
+              <i class="fas fa-list"></i>
+            </button>
+          </div>
+          <div class="sort-options">
+            <label>Trier par:</label>
+            <select [(ngModel)]="sortBy" (ngModelChange)="sortProducts()">
+              <option value="popular">Popularité</option>
+              <option value="price-asc">Prix croissant</option>
+              <option value="price-desc">Prix décroissant</option>
+              <option value="name">Nom A-Z</option>
+              <option value="rating">Meilleures notes</option>
+            </select>
+          </div>
+        </div>
+
+        @if (products.length > 0) {
+          <div class="products-grid" [class.list-view]="viewMode === 'list'">
+            @for (product of products; track product.id) {
+              <app-product-card [product]="product" [showVariants]="true"></app-product-card>
+            }
+          </div>
+        } @else {
+          <div class="no-products">
+            <i class="fas fa-box-open"></i>
+            <h3>Aucun produit dans cette catégorie</h3>
+            <p>Revenez bientôt pour découvrir nos nouveautés</p>
+            <a routerLink="/catalog" class="btn-browse">Parcourir le catalogue</a>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Other Categories -->
+    <section class="other-categories">
+      <div class="container">
+        <h2>Autres catégories</h2>
+        <div class="categories-grid">
+          @for (cat of otherCategories; track cat.id) {
+            <a [routerLink]="['/categories', cat.id]" class="category-card">
+              <div class="category-image">
+                <img [src]="cat.image" [alt]="cat.name" />
+              </div>
+              <div class="category-info">
+                <i [class]="cat.icon"></i>
+                <h3>{{ cat.name }}</h3>
+              </div>
+            </a>
+          }
+        </div>
+      </div>
+    </section>
+  } @else {
+    <div class="not-found">
+      <div class="container">
+        <i class="fas fa-exclamation-circle"></i>
+        <h1>Catégorie introuvable</h1>
+        <p>La catégorie que vous recherchez n'existe pas.</p>
+        <a routerLink="/" class="btn-home">Retour à l'accueil</a>
+      </div>
+    </div>
+  }
+</div>

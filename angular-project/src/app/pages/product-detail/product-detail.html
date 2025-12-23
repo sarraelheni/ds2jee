@@ -1,0 +1,197 @@
+<div class="product-detail-page">
+  @if (product) {
+    <div class="container">
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb">
+        <a routerLink="/">Accueil</a>
+        <i class="fas fa-chevron-right"></i>
+        <a routerLink="/catalog">Catalogue</a>
+        <i class="fas fa-chevron-right"></i>
+        <a [routerLink]="['/categories', product.categoryId]">{{ product.category }}</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>{{ product.name }}</span>
+      </nav>
+
+      <div class="product-main">
+        <!-- Product Gallery -->
+        <div class="product-gallery">
+          <div class="main-image">
+            <img [src]="selectedImage" [alt]="product.name" />
+            @if (product.originalPrice) {
+              <span class="discount-badge">-{{ getDiscountPercent() }}%</span>
+            }
+            <button class="zoom-btn">
+              <i class="fas fa-search-plus"></i>
+            </button>
+          </div>
+          @if (product.images && product.images.length > 1) {
+            <div class="thumbnails">
+              @for (image of product.images; track image) {
+                <button
+                  class="thumbnail"
+                  [class.active]="selectedImage === image"
+                  (click)="selectedImage = image"
+                >
+                  <img [src]="image" [alt]="product.name" />
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Product Info -->
+        <div class="product-info">
+          <div class="product-brand">{{ product.brand }}</div>
+          <h1 class="product-title">{{ product.name }}</h1>
+
+          <div class="product-rating">
+            <div class="stars">
+              @for (star of [1,2,3,4,5]; track star) {
+                <i [class]="star <= product.rating ? 'fas fa-star' : 'far fa-star'"></i>
+              }
+            </div>
+            <span class="rating-value">{{ product.rating }}</span>
+            <span class="reviews-count">({{ product.reviews }} avis)</span>
+          </div>
+
+          <div class="product-price">
+            <span class="current-price">{{ getCurrentPrice() | currency:'TND':'symbol':'1.0-0' }}</span>
+            @if (product.originalPrice) {
+              <span class="original-price">{{ product.originalPrice | currency:'TND':'symbol':'1.0-0' }}</span>
+              <span class="save-badge">Économisez {{ product.originalPrice - getCurrentPrice() | currency:'TND':'symbol':'1.0-0' }}</span>
+            }
+          </div>
+
+          <p class="product-description">{{ product.description }}</p>
+
+          <!-- Color Selection -->
+          @if (getAvailableColors().length > 0) {
+            <div class="variant-section">
+              <h3>Couleur: <span>{{ selectedColor }}</span></h3>
+              <div class="color-options">
+                @for (color of getAvailableColors(); track color) {
+                  <button
+                    class="color-btn"
+                    [class.active]="selectedColor === color"
+                    (click)="onColorChange(color)"
+                    [title]="color"
+                  >
+                    {{ color }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Size Selection -->
+          @if (getAvailableSizes().length > 0) {
+            <div class="variant-section">
+              <h3>Taille: <span>{{ selectedSize }}</span></h3>
+              <div class="size-options">
+                @for (size of getAvailableSizes(); track size) {
+                  <button
+                    class="size-btn"
+                    [class.active]="selectedSize === size"
+                    (click)="onSizeChange(size)"
+                  >
+                    {{ size }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Stock Status -->
+          <div class="stock-status" [class.in-stock]="isInStock()" [class.out-of-stock]="!isInStock()">
+            @if (isInStock()) {
+              <i class="fas fa-check-circle"></i>
+              <span>En stock ({{ getCurrentStock() }} disponibles)</span>
+            } @else {
+              <i class="fas fa-times-circle"></i>
+              <span>Rupture de stock</span>
+            }
+          </div>
+
+          <!-- Quantity -->
+          <div class="quantity-section">
+            <h3>Quantité</h3>
+            <div class="quantity-selector">
+              <button (click)="decreaseQuantity()" [disabled]="quantity <= 1">
+                <i class="fas fa-minus"></i>
+              </button>
+              <input type="number" [(ngModel)]="quantity" min="1" [max]="getCurrentStock() || 99" />
+              <button (click)="increaseQuantity()" [disabled]="quantity >= getCurrentStock()">
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="product-actions">
+            <button class="btn-add-cart" (click)="addToCart()" [disabled]="!isInStock()">
+              <i class="fas fa-shopping-cart"></i>
+              Ajouter au panier
+            </button>
+            <button class="btn-buy-now" (click)="buyNow()" [disabled]="!isInStock()">
+              <i class="fas fa-bolt"></i>
+              Acheter maintenant
+            </button>
+          </div>
+
+          <div class="product-secondary-actions">
+            <button class="btn-share">
+              <i class="fas fa-share-alt"></i>
+              Partager
+            </button>
+          </div>
+
+          <!-- Product Features -->
+          <div class="product-features">
+            <div class="feature">
+              <i class="fas fa-truck"></i>
+              <div>
+                <strong>Livraison gratuite</strong>
+                <span>Dès 50 TND d'achat</span>
+              </div>
+            </div>
+            <div class="feature">
+              <i class="fas fa-undo"></i>
+              <div>
+                <strong>Retours gratuits</strong>
+                <span>Sous 30 jours</span>
+              </div>
+            </div>
+            <div class="feature">
+              <i class="fas fa-shield-alt"></i>
+              <div>
+                <strong>Garantie 2 ans</strong>
+                <span>Satisfait ou remboursé</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Related Products -->
+      @if (relatedProducts.length > 0) {
+        <section class="related-products">
+          <h2>Produits similaires</h2>
+          <div class="products-grid">
+            @for (relProduct of relatedProducts; track relProduct.id) {
+              <app-product-card [product]="relProduct" [showVariants]="true"></app-product-card>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  } @else {
+    <div class="not-found">
+      <div class="container">
+        <i class="fas fa-exclamation-circle"></i>
+        <h1>Produit introuvable</h1>
+        <p>Le produit que vous recherchez n'existe pas.</p>
+        <a routerLink="/catalog" class="btn-browse">Parcourir le catalogue</a>
+      </div>
+    </div>
+  }
+</div>

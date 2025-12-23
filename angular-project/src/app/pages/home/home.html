@@ -1,0 +1,117 @@
+<div class="home">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <span class="hero-tag">Nouvelle Collection 2024</span>
+        <h1>Découvrez les dernières tendances</h1>
+        <p>Jusqu'à -50% sur une sélection de produits. Livraison gratuite dès 50 TND d'achat.</p>
+        <div class="hero-buttons">
+          <a routerLink="/catalog" class="btn btn-primary">
+            Voir les produits
+            <i class="fas fa-arrow-right"></i>
+          </a>
+          <a href="#categories" class="btn btn-outline">
+            Nos catégories
+          </a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=600" alt="Shopping" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="container">
+      <div class="features-grid">
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="fas fa-truck"></i>
+          </div>
+          <h3>Livraison Gratuite</h3>
+          <p>Dès 50 TND d'achat</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="fas fa-undo"></i>
+          </div>
+          <h3>Retours Gratuits</h3>
+          <p>Sous 30 jours</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="fas fa-lock"></i>
+          </div>
+          <h3>Paiement Sécurisé</h3>
+          <p>100% sécurisé</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="fas fa-headset"></i>
+          </div>
+          <h3>Support 24/7</h3>
+          <p>À votre service</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="categories" id="categories">
+    <div class="container">
+      <div class="section-header">
+        <h2>Nos Catégories</h2>
+        <p>Explorez notre large sélection de produits</p>
+      </div>
+      <div class="categories-grid">
+        @for (category of categories; track category.id) {
+          <a [routerLink]="['/categories', category.id]" class="category-card">
+            <div class="category-image">
+              <img [src]="category.image" [alt]="category.name" />
+            </div>
+            <div class="category-info">
+              <i [class]="category.icon"></i>
+              <h3>{{ category.name }}</h3>
+              <span>{{ category.productCount }} produits</span>
+            </div>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Products -->
+  <section class="products-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Produits Populaires</h2>
+        <p>Les favoris de nos clients</p>
+        <a routerLink="/catalog" class="view-all">
+          Voir tout <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+      <div class="products-grid">
+        @for (product of popularProducts; track product.id) {
+          <app-product-card [product]="product" [showVariants]="true"></app-product-card>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Promo Banner -->
+  <section class="promo-banner">
+    <div class="container">
+      <div class="promo-content">
+        <span class="promo-tag">Offre Limitée</span>
+        <h2>Inscrivez-vous et obtenez -15% sur votre première commande</h2>
+        <p>Recevez nos offres exclusives et nouveautés directement dans votre boîte mail.</p>
+        <form class="newsletter-form" (ngSubmit)="subscribeNewsletter()">
+          <input type="email" placeholder="Votre adresse email" [(ngModel)]="newsletterEmail" name="email" required />
+          <button type="submit">S'inscrire</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,79 @@
+<header class="header">
+  <div class="header-top">
+    <div class="container">
+      <div class="header-top-content">
+        <span><i class="fas fa-truck"></i> Livraison gratuite dès 50 TND</span>
+        <span><i class="fas fa-phone"></i> Service client: 01 23 45 67 89</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-main">
+    <div class="container">
+      <div class="header-main-content">
+        <a routerLink="/" class="logo">
+          <i class="fas fa-shopping-bag"></i>
+          <span>ShopZone</span>
+        </a>
+
+        <div class="search-bar">
+          <input
+            type="text"
+            placeholder="Rechercher un produit..."
+            [(ngModel)]="searchQuery"
+            (keyup.enter)="onSearch()"
+          />
+          <button (click)="onSearch()">
+            <i class="fas fa-search"></i>
+          </button>
+        </div>
+
+        <div class="header-actions">
+          @if (authService.isAdmin()) {
+            <a routerLink="/admin" class="action-btn admin-btn">
+              <i class="fas fa-cog"></i>
+              <span>Admin</span>
+            </a>
+          }
+          <a [routerLink]="authService.isLoggedIn() ? '/account' : '/login'" class="action-btn">
+            <i class="fas fa-user"></i>
+            <span>Compte</span>
+          </a>
+          <a routerLink="/cart" class="action-btn cart-btn">
+            <i class="fas fa-shopping-cart"></i>
+            <span>Panier</span>
+            @if (cartCount > 0) {
+              <span class="badge">{{ cartCount }}</span>
+            }
+          </a>
+          <button (click)="logout()" class="action-btn logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Déconnexion</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="header-nav">
+    <div class="container">
+      <ul class="nav-menu">
+        <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Accueil</a></li>
+        <li><a routerLink="/catalog" routerLinkActive="active">Tous les produits</a></li>
+        <li class="has-dropdown">
+          <a href="#">Catégories <i class="fas fa-chevron-down"></i></a>
+          <ul class="dropdown-menu">
+            @for (category of categories; track category.id) {
+              <li>
+                <a [routerLink]="['/categories', category.id]">
+                  <i [class]="category.icon"></i>
+                  {{ category.name }}
+                </a>
+              </li>
+            }
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</header>

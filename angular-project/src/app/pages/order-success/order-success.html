@@ -1,0 +1,154 @@
+<div class="success-page">
+  <div class="container">
+    <!-- Progress Steps -->
+    <div class="checkout-steps">
+      <div class="step completed">
+        <div class="step-icon"><i class="fas fa-shopping-cart"></i></div>
+        <span>Panier</span>
+      </div>
+      <div class="step-line completed"></div>
+      <div class="step completed">
+        <div class="step-icon"><i class="fas fa-credit-card"></i></div>
+        <span>Paiement</span>
+      </div>
+      <div class="step-line completed"></div>
+      <div class="step completed active">
+        <div class="step-icon"><i class="fas fa-check"></i></div>
+        <span>Confirmation</span>
+      </div>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-state">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>Chargement de la commande...</p>
+      </div>
+    } @else if (order) {
+      <!-- Success Message -->
+      <div class="success-header">
+        <div class="success-icon">
+          <i class="fas fa-check"></i>
+        </div>
+        <h1>Merci pour votre commande !</h1>
+        <p>Votre commande a été confirmée et sera bientôt expédiée.</p>
+      </div>
+
+      <div class="success-layout">
+        <!-- Order Details -->
+        <div class="order-details">
+          <div class="details-card">
+            <div class="card-header">
+              <h2><i class="fas fa-box"></i> Détails de la commande</h2>
+              <span class="order-status" [class]="order.status.toLowerCase()">
+                {{ getStatusLabel(order.status) }}
+              </span>
+            </div>
+
+            <div class="order-meta">
+              <div class="meta-item">
+                <span class="label">Numéro de commande</span>
+                <span class="value">#{{ order.id }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="label">Date</span>
+                <span class="value">{{ order.createdAt | date:'dd/MM/yyyy à HH:mm' }}</span>
+              </div>
+            </div>
+
+            <div class="order-items">
+              <h3>Articles commandés</h3>
+              @for (item of order.orderItems; track item.id) {
+                <div class="order-item">
+                  <div class="item-info">
+                    <span class="item-name">
+                      @if (item.variant) {
+                        {{ item.variant.sku || 'Article' }}
+                      } @else {
+                        Article
+                      }
+                    </span>
+                    <span class="item-variant">
+                      @if (item.variant?.color) { {{ item.variant?.color }} }
+                      @if (item.variant?.size) { - {{ item.variant?.size }} }
+                    </span>
+                    <span class="item-qty">Quantité: {{ item.qty }}</span>
+                  </div>
+                  <span class="item-price">{{ (item.unitPriceSnapshot || 0) * item.qty | currency:'TND':'symbol':'1.2-2' }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          @if (payment) {
+            <div class="details-card">
+              <div class="card-header">
+                <h2><i class="fas fa-credit-card"></i> Paiement</h2>
+                <span class="payment-status" [class]="payment.paymentStatus?.toLowerCase()">
+                  {{ getPaymentStatusLabel(payment.paymentStatus) }}
+                </span>
+              </div>
+
+              <div class="payment-details">
+                <div class="detail-row">
+                  <span>Mode de paiement</span>
+                  <span>{{ getPaymentMethodLabel(payment.paymentMethod) }}</span>
+                </div>
+                @if (payment.transactionRef) {
+                  <div class="detail-row">
+                    <span>Référence transaction</span>
+                    <span class="transaction-id">{{ payment.transactionRef }}</span>
+                  </div>
+                }
+                <div class="detail-row">
+                  <span>Montant payé</span>
+                  <span class="amount">{{ order.total | currency:'TND':'symbol':'1.2-2' }}</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Summary Sidebar -->
+        <div class="summary-sidebar">
+          <div class="summary-card">
+            <h2>Récapitulatif</h2>
+
+            <div class="summary-rows">
+              <div class="summary-total">
+                <span>Total payé</span>
+                <span>{{ order.total | currency:'TND':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <a routerLink="/" class="btn-home">
+              <i class="fas fa-home"></i>
+              Retour à l'accueil
+            </a>
+            <a routerLink="/catalog" class="btn-shop">
+              <i class="fas fa-shopping-bag"></i>
+              Continuer mes achats
+            </a>
+          </div>
+
+          <div class="help-card">
+            <i class="fas fa-headset"></i>
+            <div>
+              <strong>Besoin d'aide ?</strong>
+              <span>Notre service client est disponible 7j/7</span>
+              <a href="tel:0123456789">01 23 45 67 89</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="not-found">
+        <i class="fas fa-exclamation-circle"></i>
+        <h2>Commande introuvable</h2>
+        <p>Cette commande n'existe pas.</p>
+        <a routerLink="/" class="btn-home">Retour à l'accueil</a>
+      </div>
+    }
+  </div>
+</div>

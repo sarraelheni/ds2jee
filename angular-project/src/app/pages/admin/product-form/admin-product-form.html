@@ -1,0 +1,246 @@
+<div class="admin-product-form">
+  <div class="page-header">
+    <a routerLink="/admin/products" class="back-link">
+      <i class="fas fa-arrow-left"></i> Retour aux produits
+    </a>
+    <h1>
+      <i class="fas fa-box"></i>
+      {{ isEditMode ? 'Modifier le produit' : 'Ajouter un produit' }}
+    </h1>
+  </div>
+
+  <form (ngSubmit)="onSubmit()" class="product-form">
+    <div class="form-grid">
+      <div class="form-section">
+        <h2>Informations générales</h2>
+
+        <div class="form-group">
+          <label for="name">Nom du produit *</label>
+          <input
+            type="text"
+            id="name"
+            [(ngModel)]="product.name"
+            name="name"
+            required
+            placeholder="Ex: iPhone 15"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            [(ngModel)]="product.description"
+            name="description"
+            rows="4"
+            placeholder="Smartphone Apple dernière génération..."
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="basePrice">Prix de base (TND) *</label>
+            <input
+              type="number"
+              id="basePrice"
+              [(ngModel)]="product.basePrice"
+              name="basePrice"
+              required
+              min="0"
+              step="0.01"
+              placeholder="999.99"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="status">Statut *</label>
+            <select id="status" [(ngModel)]="product.status" name="status" required>
+              <option value="ACTIVE">Actif</option>
+              <option value="INACTIVE">Inactif</option>
+              <option value="DRAFT">Brouillon</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="category">Catégorie</label>
+          <select id="category" [(ngModel)]="product.categoryId" name="categoryId">
+            <option [value]="null">Sélectionner une catégorie</option>
+            @for (category of categories; track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2>Médias & Détails</h2>
+
+        <div class="form-group">
+          <label for="brand">Marque</label>
+          <input
+            type="text"
+            id="brand"
+            [(ngModel)]="product.brand"
+            name="brand"
+            placeholder="Ex: Apple, Samsung, Nike..."
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Image du produit</label>
+          <div class="image-upload-container">
+            <input
+              type="file"
+              id="imageFile"
+              (change)="onFileSelected($event)"
+              accept="image/*"
+              class="file-input"
+              #fileInput
+            />
+            <div class="upload-area" (click)="fileInput.click()">
+              @if (imagePreview || product.imageUrl) {
+                <div class="image-preview">
+                  <img [src]="imagePreview || product.imageUrl" alt="Aperçu" />
+                  <button type="button" class="btn-remove-image" (click)="removeImage($event)">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              } @else {
+                <div class="upload-placeholder">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                  <span>Cliquez pour sélectionner une image</span>
+                  <small>PNG, JPG, GIF jusqu'à 5MB</small>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Variants Section (only for new products) -->
+    @if (!isEditMode) {
+      <div class="form-section variants-section">
+        <div class="section-header">
+          <h2><i class="fas fa-layer-group"></i> Variantes</h2>
+          <button type="button" class="btn-add-variant" (click)="openVariantForm()">
+            <i class="fas fa-plus"></i> Ajouter une variante
+          </button>
+        </div>
+
+        @if (variantsToCreate.length > 0) {
+          <div class="variants-list">
+            @for (variant of variantsToCreate; track $index) {
+              <div class="variant-item">
+                <div class="variant-info">
+                  <span class="variant-sku">{{ variant.sku || 'Sans SKU' }}</span>
+                  <span class="variant-details">
+                    @if (variant.color) { <span class="badge">{{ variant.color }}</span> }
+                    @if (variant.size) { <span class="badge">{{ variant.size }}</span> }
+                  </span>
+                  <span class="variant-price">{{ variant.price }} TND</span>
+                  <span class="variant-stock">Stock: {{ variant.stockQuantity }}</span>
+                </div>
+                <button type="button" class="btn-remove" (click)="removeVariant($index)">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="no-variants">Aucune variante ajoutée. Les variantes permettent de gérer différentes couleurs, tailles et stocks.</p>
+        }
+      </div>
+    }
+
+    <!-- Variant Form Modal -->
+    @if (showVariantForm) {
+      <div class="modal-overlay" (click)="closeVariantForm()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <h3>Ajouter une variante</h3>
+            <button type="button" class="btn-close" (click)="closeVariantForm()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="variantSku">SKU</label>
+              <input
+                type="text"
+                id="variantSku"
+                [(ngModel)]="newVariant.sku"
+                name="variantSku"
+                placeholder="Ex: IPH15-BLK-128"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="variantColor">Couleur</label>
+                <input
+                  type="text"
+                  id="variantColor"
+                  [(ngModel)]="newVariant.color"
+                  name="variantColor"
+                  placeholder="Ex: Black, White, Red..."
+                />
+              </div>
+              <div class="form-group">
+                <label for="variantSize">Taille</label>
+                <input
+                  type="text"
+                  id="variantSize"
+                  [(ngModel)]="newVariant.size"
+                  name="variantSize"
+                  placeholder="Ex: 128GB, S, M, L..."
+                />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="variantPrice">Prix (TND) *</label>
+                <input
+                  type="number"
+                  id="variantPrice"
+                  [(ngModel)]="newVariant.price"
+                  name="variantPrice"
+                  required
+                  min="0"
+                  step="0.01"
+                />
+              </div>
+              <div class="form-group">
+                <label for="variantStock">Stock *</label>
+                <input
+                  type="number"
+                  id="variantStock"
+                  [(ngModel)]="newVariant.stockQuantity"
+                  name="variantStock"
+                  required
+                  min="0"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-cancel" (click)="closeVariantForm()">Annuler</button>
+            <button type="button" class="btn-submit" (click)="addVariant()">Ajouter</button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="form-actions">
+      <a routerLink="/admin/products" class="btn-cancel">Annuler</a>
+      <button type="submit" class="btn-submit" [disabled]="isLoading">
+        @if (isLoading) {
+          <i class="fas fa-spinner fa-spin"></i> Enregistrement...
+        } @else {
+          <i class="fas fa-save"></i>
+          {{ isEditMode ? 'Mettre à jour' : 'Créer le produit' }}
+        }
+      </button>
+    </div>
+  </form>
+</div>

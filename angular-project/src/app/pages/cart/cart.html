@@ -1,0 +1,148 @@
+<div class="cart-page">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a routerLink="/">Accueil</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>Panier</span>
+    </nav>
+
+    <h1 class="page-title">
+      <i class="fas fa-shopping-cart"></i>
+      Mon Panier
+      <span class="item-count">({{ cartItems.length }} articles)</span>
+    </h1>
+
+    @if (cartItems.length > 0) {
+      <div class="cart-layout">
+        <!-- Cart Items -->
+        <div class="cart-items">
+          @for (item of cartItems; track item.product.id; let i = $index) {
+            <div class="cart-item">
+              <div class="item-image">
+                <img [src]="item.product.image" [alt]="item.product.name" />
+              </div>
+              <div class="item-details">
+                <a [routerLink]="['/products', item.product.id]" class="item-name">
+                  {{ item.product.name }}
+                </a>
+                <div class="item-meta">
+                  @if (item.color) {
+                    <span>Couleur: {{ item.color }}</span>
+                  }
+                  @if (item.size) {
+                    <span>Taille: {{ item.size }}</span>
+                  }
+                </div>
+                <div class="item-price-mobile">
+                  {{ item.product.price | currency:'TND':'symbol':'1.0-0' }}
+                </div>
+              </div>
+              <div class="item-quantity">
+                <button (click)="decreaseQuantity(i)" [disabled]="item.quantity <= 1">
+                  <i class="fas fa-minus"></i>
+                </button>
+                <span>{{ item.quantity }}</span>
+                <button (click)="increaseQuantity(i)">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+              <div class="item-price">
+                {{ item.product.price | currency:'TND':'symbol':'1.0-0' }}
+              </div>
+              <div class="item-total">
+                {{ item.product.price * item.quantity | currency:'TND':'symbol':'1.0-0' }}
+              </div>
+              <button class="remove-btn" (click)="removeItem(i)">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
+          }
+
+          <div class="cart-actions">
+            <button class="btn-clear" (click)="clearCart()">
+              <i class="fas fa-trash"></i>
+              Vider le panier
+            </button>
+            <a routerLink="/catalog" class="btn-continue">
+              <i class="fas fa-arrow-left"></i>
+              Continuer mes achats
+            </a>
+          </div>
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="cart-summary">
+          <h2>Récapitulatif</h2>
+
+          <div class="summary-row">
+            <span>Sous-total</span>
+            <span>{{ subtotal | currency:'TND':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Livraison</span>
+            <span [class.free]="shipping === 0">
+              @if (shipping === 0) {
+                Gratuite
+              } @else {
+                {{ shipping | currency:'TND':'symbol':'1.2-2' }}
+              }
+            </span>
+          </div>
+          <div class="summary-row">
+            <span>TVA (20%)</span>
+            <span>{{ tax | currency:'TND':'symbol':'1.2-2' }}</span>
+          </div>
+
+          @if (shipping > 0) {
+            <div class="free-shipping-notice">
+              <i class="fas fa-truck"></i>
+              Plus que {{ 50 - subtotal | currency:'TND':'symbol':'1.0-0' }} pour la livraison gratuite !
+            </div>
+          }
+
+          <div class="summary-total">
+            <span>Total</span>
+            <span>{{ total | currency:'TND':'symbol':'1.2-2' }}</span>
+          </div>
+
+          @if (errorMessage) {
+            <div class="error-message">
+              <i class="fas fa-exclamation-circle"></i>
+              {{ errorMessage }}
+            </div>
+          }
+
+          <button class="btn-checkout" (click)="proceedToPayment()" [disabled]="isSubmitting">
+            @if (isSubmitting) {
+              <i class="fas fa-spinner fa-spin"></i>
+              Création de la commande...
+            } @else {
+              <i class="fas fa-lock"></i>
+              Passer la commande
+            }
+          </button>
+
+          <div class="payment-methods">
+            <span>Paiement sécurisé</span>
+            <div class="methods">
+              <i class="fab fa-cc-visa"></i>
+              <i class="fab fa-cc-mastercard"></i>
+              <i class="fab fa-cc-paypal"></i>
+              <i class="fab fa-cc-apple-pay"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-cart">
+        <i class="fas fa-shopping-cart"></i>
+        <h2>Votre panier est vide</h2>
+        <p>Découvrez nos produits et ajoutez-les à votre panier</p>
+        <a routerLink="/catalog" class="btn-shop">
+          <i class="fas fa-shopping-bag"></i>
+          Commencer mes achats
+        </a>
+      </div>
+    }
+  </div>
+</div>
